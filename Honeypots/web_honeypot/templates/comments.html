@@ -1,0 +1,29 @@
+{% extends "layout.html" %}
+
+{% block content %}
+
+<h2>Comments</h2>
+
+<div class="card">
+
+    <p><b>admin:</b> Welcome everyone</p>
+
+    <p><b>dev:</b> testing comments module</p>
+
+</div>
+
+<form method="POST">
+
+    <textarea name="comment" placeholder="Write comment..."></textarea>
+
+    <button>Submit</button>
+
+</form>
+
+<div class="card">
+
+    {{ comment|safe }}
+
+</div>
+
+{% endblock %}

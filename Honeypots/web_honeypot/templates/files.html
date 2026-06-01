@@ -1,0 +1,21 @@
+{% extends "layout.html" %}
+
+{% block content %}
+
+<h2>File Manager</h2>
+
+<div class="card">
+
+    <ul>
+
+        {% for f in files %}
+
+        <li><a href="/file?name={{ f }}">{{ f }}</a></li>
+
+        {% endfor %}
+
+    </ul>
+
+</div>
+
+{% endblock %}

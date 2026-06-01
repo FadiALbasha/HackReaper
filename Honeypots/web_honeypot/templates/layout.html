@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <title>WP Admin</title>
+
+    <link rel="stylesheet" href="/static/style.css">
+
+</head>
+
+<body>
+
+    <div class="sidebar">
+
+        <h2>WP Admin</h2>
+
+        {% for item in menu_items %}
+
+        <a href="{{ item.url }}">{{ item.name }}</a>
+
+        {% endfor %}
+
+        <!-- hidden -->
+
+        <!-- /page?file= -->
+
+    </div>
+
+    <div class="topbar">
+
+        <span>admin@server.local</span>
+
+        <span>WordPress 6.2.1</span>
+
+    </div>
+
+    <div class="main">
+
+        {% block content %}{% endblock %}
+
+    </div>
+
+</body>
+
+</html>

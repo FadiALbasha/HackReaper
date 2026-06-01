@@ -1,0 +1,696 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Hack Reaper Threat Intelligence Dashboard</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #06111f;
+      --panel: #0d1c31;
+      --panel-2: #132742;
+      --text: #e5edf7;
+      --muted: #90a4bf;
+      --border: #1f3858;
+      --accent: #38bdf8;
+      --purple: #a78bfa;
+      --danger: #fb7185;
+      --warning: #fbbf24;
+      --ok: #34d399;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(56,189,248,.22), transparent 35%),
+        radial-gradient(circle at top right, rgba(167,139,250,.18), transparent 30%),
+        var(--bg);
+      color: var(--text);
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      background: rgba(6, 17, 31, .82);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+
+    .sub {
+      color: var(--muted);
+      font-size: .875rem;
+      margin-top: .25rem;
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+      font-size: .875rem;
+      color: var(--muted);
+    }
+
+    .dot {
+      width: .65rem;
+      height: .65rem;
+      border-radius: 999px;
+      background: var(--warning);
+      box-shadow: 0 0 16px currentColor;
+    }
+
+    .dot.live { background: var(--ok); }
+
+    main {
+      padding: 1.25rem;
+      max-width: 1600px;
+      margin: 0 auto;
+    }
+
+    .grid { display: grid; gap: 1rem; }
+
+    .cards {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+
+    .dashboard {
+      grid-template-columns: 1.35fr .9fr;
+      align-items: start;
+    }
+
+    .panel {
+      background: linear-gradient(180deg, rgba(19, 39, 66, .96), rgba(13, 28, 49, .96));
+      border: 1px solid var(--border);
+      border-radius: 1.25rem;
+      padding: 1rem;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, .25);
+    }
+
+    .card-title {
+      color: var(--muted);
+      font-size: .75rem;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+
+    .metric {
+      font-size: 2rem;
+      font-weight: 800;
+      margin-top: .35rem;
+    }
+
+    .filters {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: .75rem;
+      margin: 1rem 0;
+    }
+
+    input, select, button {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: #09182a;
+      color: var(--text);
+      border-radius: .85rem;
+      padding: .75rem .85rem;
+      outline: none;
+    }
+
+    button {
+      cursor: pointer;
+      background: #0b2745;
+      border-color: #245985;
+      font-weight: 700;
+    }
+
+    button:hover { border-color: var(--accent); }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .88rem;
+    }
+
+    th, td {
+      padding: .72rem .5rem;
+      text-align: left;
+      border-bottom: 1px solid rgba(144, 164, 191, .15);
+      vertical-align: top;
+    }
+
+    th {
+      color: var(--muted);
+      font-size: .72rem;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+
+    code {
+      color: #bae6fd;
+      word-break: break-all;
+    }
+
+    .badge {
+      padding: .25rem .5rem;
+      border-radius: 999px;
+      font-size: .75rem;
+      font-weight: 800;
+      display: inline-block;
+      border: 1px solid rgba(144,164,191,.25);
+    }
+
+    .sev-5, .sev-4, .class-HIGH, .class-CRITICAL {
+      background: rgba(251, 113, 133, .15);
+      color: var(--danger);
+      border-color: rgba(251,113,133,.35);
+    }
+
+    .sev-3, .class-MEDIUM {
+      background: rgba(251, 191, 36, .14);
+      color: var(--warning);
+      border-color: rgba(251,191,36,.35);
+    }
+
+    .sev-2, .sev-1, .class-LOW {
+      background: rgba(52, 211, 153, .13);
+      color: var(--ok);
+      border-color: rgba(52,211,153,.35);
+    }
+
+    .bars { display: grid; gap: .7rem; }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 9rem 1fr 3rem;
+      gap: .65rem;
+      align-items: center;
+      font-size: .875rem;
+    }
+
+    .bar-track {
+      height: .65rem;
+      border-radius: 999px;
+      background: #07111f;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--purple));
+      border-radius: 999px;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: .8rem;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: 1rem;
+    }
+
+    .muted { color: var(--muted); }
+
+    .live-feed {
+      max-height: 390px;
+      overflow: auto;
+      display: grid;
+      gap: .7rem;
+    }
+
+    .feed-item {
+      border: 1px solid rgba(144, 164, 191, .15);
+      background: rgba(7,17,31,.44);
+      border-radius: .9rem;
+      padding: .75rem;
+    }
+
+    .feed-top {
+      display: flex;
+      justify-content: space-between;
+      gap: .5rem;
+      margin-bottom: .35rem;
+    }
+
+    canvas {
+      width: 100%;
+      height: 260px;
+      background: rgba(7,17,31,.35);
+      border: 1px solid rgba(144,164,191,.12);
+      border-radius: 1rem;
+    }
+
+    details {
+      margin-top: .5rem;
+    }
+
+    summary {
+      cursor: pointer;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .event-list {
+      display: grid;
+      gap: .45rem;
+      margin-top: .55rem;
+    }
+
+    .child-event {
+      border: 1px solid rgba(144,164,191,.15);
+      border-radius: .75rem;
+      padding: .6rem;
+      background: rgba(6,17,31,.5);
+    }
+
+    @media (max-width: 1150px) {
+      .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .dashboard, .filters { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 720px) {
+      header, .section-head {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .cards, .dashboard, .filters {
+        grid-template-columns: 1fr;
+      }
+
+      table { font-size: .78rem; }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div>
+      <h1>Hack Reaper Threat Intelligence Dashboard</h1>
+      <div class="sub">Aggregated attack groups from web, SSH, and network honeypots</div>
+    </div>
+    <div class="status">
+      <span id="live-dot" class="dot"></span>
+      <span id="status-text">Connecting...</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="grid cards">
+      <div class="panel">
+        <div class="card-title">Threat Groups</div>
+        <div id="m-groups" class="metric">0</div>
+      </div>
+      <div class="panel">
+        <div class="card-title">Attack Events</div>
+        <div id="m-attacks" class="metric">0</div>
+      </div>
+      <div class="panel">
+        <div class="card-title">High Risk Groups</div>
+        <div id="m-high-groups" class="metric">0</div>
+      </div>
+      <div class="panel">
+        <div class="card-title">Unique Attackers</div>
+        <div id="m-ips" class="metric">0</div>
+      </div>
+      <div class="panel">
+        <div class="card-title">Active Sensors</div>
+        <div id="m-sensors" class="metric">0</div>
+      </div>
+    </section>
+
+    <section class="filters">
+      <select id="last-hours">
+        <option value="1">Last 1 hour</option>
+        <option value="6">Last 6 hours</option>
+        <option value="24" selected>Last 24 hours</option>
+        <option value="168">Last 7 days</option>
+      </select>
+      <input id="classification" placeholder="Classification, e.g. HIGH" />
+      <input id="source-ip" placeholder="Attacker source IP" />
+      <input id="group-id" placeholder="Group ID search" />
+      <button id="refresh">Refresh</button>
+    </section>
+
+    <section class="grid dashboard">
+      <div class="grid">
+        <div class="panel">
+          <div class="section-head">
+            <h2>Attack Trend</h2>
+            <span class="muted">Grouped attack events by hour</span>
+          </div>
+          <canvas id="trend" width="900" height="260"></canvas>
+        </div>
+
+        <div class="panel">
+          <div class="section-head">
+            <h2>Threat Groups</h2>
+            <span id="total-label" class="muted">0 groups</span>
+          </div>
+          <div style="overflow:auto">
+            <table>
+              <thead>
+                <tr>
+                  <th>First Seen</th>
+                  <th>Group</th>
+                  <th>Attacker</th>
+                  <th>Classification</th>
+                  <th>Events</th>
+                  <th>Max Risk</th>
+                  <th>Details</th>
+                </tr>
+              </thead>
+              <tbody id="groups-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <aside class="grid">
+        <div class="panel">
+          <div class="section-head">
+            <h2>Live Threat Feed</h2>
+            <span class="muted">SSE</span>
+          </div>
+          <div id="live-feed" class="live-feed"></div>
+        </div>
+
+        <div class="panel">
+          <div class="section-head"><h2>Attack Types</h2></div>
+          <div id="attack-bars" class="bars"></div>
+        </div>
+
+        <div class="panel">
+          <div class="section-head"><h2>Sensor Types</h2></div>
+          <div id="sensor-bars" class="bars"></div>
+        </div>
+
+        <div class="panel">
+          <div class="section-head"><h2>Top Attacker IPs</h2></div>
+          <div id="ip-bars" class="bars"></div>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const state = { lastGroups: [] };
+
+    function fmtTime(value) {
+      if (!value) return "-";
+      try { return new Date(value).toLocaleString(); } catch { return value; }
+    }
+
+    function escapeHtml(text) {
+      return String(text ?? "").replace(/[&<>'"]/g, c => ({
+        '&':'&amp;',
+        '<':'&lt;',
+        '>':'&gt;',
+        "'":'&#39;',
+        '"':'&quot;'
+      }[c]));
+    }
+
+    function severityBadge(sev) {
+      const s = Number(sev || 1);
+      return `<span class="badge sev-${s}">${s}</span>`;
+    }
+
+    function classBadge(value) {
+      const cls = String(value || "UNKNOWN").toUpperCase();
+      return `<span class="badge class-${escapeHtml(cls)}">${escapeHtml(cls)}</span>`;
+    }
+
+    function barList(el, rows, key) {
+      if (!rows || rows.length === 0) {
+        el.innerHTML = `<div class="muted">No data yet</div>`;
+        return;
+      }
+
+      const max = Math.max(...rows.map(r => r.count || 0), 1);
+
+      el.innerHTML = rows.map(r => {
+        const label = r[key] || "Unknown";
+        const width = Math.max(4, Math.round((r.count / max) * 100));
+        return `
+          <div class="bar-row">
+            <code>${escapeHtml(label)}</code>
+            <div class="bar-track">
+              <div class="bar-fill" style="width:${width}%"></div>
+            </div>
+            <strong>${r.count}</strong>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function drawTrend(buckets) {
+      const canvas = $("trend");
+      const ctx = canvas.getContext("2d");
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.strokeStyle = "rgba(144,164,191,.25)";
+      ctx.lineWidth = 1;
+
+      for (let y = 40; y < canvas.height - 20; y += 45) {
+        ctx.beginPath();
+        ctx.moveTo(40, y);
+        ctx.lineTo(canvas.width - 20, y);
+        ctx.stroke();
+      }
+
+      if (!buckets || buckets.length === 0) {
+        ctx.fillStyle = "#90a4bf";
+        ctx.font = "18px sans-serif";
+        ctx.fillText("No trend data yet", 40, 135);
+        return;
+      }
+
+      const points = buckets.map(b => b.total || 0);
+      const max = Math.max(...points, 1);
+      const step = (canvas.width - 70) / Math.max(points.length - 1, 1);
+
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+
+      points.forEach((value, i) => {
+        const x = 40 + i * step;
+        const y = canvas.height - 30 - (value / max) * (canvas.height - 70);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+
+      ctx.stroke();
+
+      ctx.fillStyle = "#e5edf7";
+      points.forEach((value, i) => {
+        const x = 40 + i * step;
+        const y = canvas.height - 30 - (value / max) * (canvas.height - 70);
+        ctx.beginPath();
+        ctx.arc(x, y, 4, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    }
+
+    function groupQueryString() {
+      const params = new URLSearchParams();
+      params.set("per_page", "50");
+
+      const classification = $("classification").value.trim();
+      const sourceIp = $("source-ip").value.trim();
+
+      if (classification) params.set("classification", classification);
+      if (sourceIp) params.set("source_ip", sourceIp);
+
+      return params;
+    }
+
+    function renderChildEvents(events) {
+      if (!events || events.length === 0) {
+        return `<div class="muted">No child events</div>`;
+      }
+
+      return `
+        <div class="event-list">
+          ${events.map(ev => `
+            <div class="child-event">
+              <div>
+                <strong><code>${escapeHtml(ev.attack_type)}</code></strong>
+                ${severityBadge(ev.severity)}
+              </div>
+              <div class="muted">
+                ${escapeHtml(ev.sensor_type || ev.honeypot_key || "unknown")}
+                · ${escapeHtml(ev.protocol || "-")}
+                · ${fmtTime(ev.created_at)}
+              </div>
+              <div>
+                <code>${escapeHtml(ev.path || "")}</code>
+                <div class="muted">${escapeHtml((ev.payload || "").slice(0, 160))}</div>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    function renderGroups(groups) {
+      const searchGroupId = $("group-id").value.trim().toLowerCase();
+
+      const filtered = searchGroupId
+        ? groups.filter(g => String(g.group_id || "").toLowerCase().includes(searchGroupId))
+        : groups;
+
+      $("total-label").textContent = `${filtered.length} groups`;
+
+      $("groups-body").innerHTML = filtered.map(group => `
+        <tr>
+          <td>${fmtTime(group.first_seen || group.created_at)}</td>
+          <td><code>${escapeHtml(group.group_id)}</code></td>
+          <td><code>${escapeHtml(group.source_ip)}</code><div class="muted">${escapeHtml(group.geo_location || "")}</div></td>
+          <td>${classBadge(group.classification)}</td>
+          <td>${group.total_events ?? (group.events || []).length}</td>
+          <td>${group.max_risk_score ?? "-"}</td>
+          <td>
+            <details>
+              <summary>View attacks</summary>
+              ${renderChildEvents(group.events || [])}
+            </details>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    async function refresh() {
+      const [summaryRes, groupsRes, trendRes, sensorsRes] = await Promise.all([
+        fetch(`/api/stats/summary?last_hours=${$("last-hours").value}`),
+        fetch(`/api/alerts/groups?${groupQueryString().toString()}`),
+        fetch(`/api/stats/trends?hours=${$("last-hours").value}`),
+        fetch(`/api/honeypots`)
+      ]);
+
+      const summary = await summaryRes.json();
+      const groups = await groupsRes.json();
+      const trends = await trendRes.json();
+      const sensors = await sensorsRes.json();
+
+      $("m-groups").textContent = summary.total_alert_groups ?? 0;
+      $("m-attacks").textContent = summary.total_attack_events ?? summary.total_events ?? 0;
+      $("m-high-groups").textContent = summary.high_risk_groups ?? 0;
+      $("m-ips").textContent = summary.unique_source_ips ?? 0;
+      $("m-sensors").textContent = summary.active_honeypots ?? 0;
+
+      barList($("attack-bars"), summary.by_attack_type || [], "attack_type");
+      barList($("sensor-bars"), summary.by_sensor_type || sensors.items || [], "sensor_type");
+      barList($("ip-bars"), summary.top_source_ips || [], "source_ip");
+
+      drawTrend(trends.buckets || []);
+
+      state.lastGroups = groups.items || [];
+      renderGroups(state.lastGroups);
+    }
+
+    function addLiveGroup(group) {
+      const feed = $("live-feed");
+      const div = document.createElement("div");
+      div.className = "feed-item";
+
+      div.innerHTML = `
+        <div class="feed-top">
+          <strong>${escapeHtml(group.group_id || "Alert Group")}</strong>
+          ${classBadge(group.classification)}
+        </div>
+        <div><code>${escapeHtml(group.source_ip)}</code> · ${escapeHtml(group.geo_location || "")}</div>
+        <div class="muted">
+          ${(group.events || []).length} attacks · max risk ${escapeHtml(group.max_risk_score ?? "-")}
+        </div>
+      `;
+
+      feed.prepend(div);
+
+      while (feed.children.length > 20) {
+        feed.removeChild(feed.lastChild);
+      }
+    }
+
+    function addLiveEvent(ev) {
+      const feed = $("live-feed");
+      const div = document.createElement("div");
+      div.className = "feed-item";
+
+      div.innerHTML = `
+        <div class="feed-top">
+          <strong>${escapeHtml(ev.attack_type)}</strong>
+          ${severityBadge(ev.severity)}
+        </div>
+        <div><code>${escapeHtml(ev.source_ip)}</code> → ${escapeHtml(ev.honeypot_key)}</div>
+        <div class="muted">${fmtTime(ev.created_at)} · ${escapeHtml(ev.path || "")}</div>
+      `;
+
+      feed.prepend(div);
+
+      while (feed.children.length > 20) {
+        feed.removeChild(feed.lastChild);
+      }
+    }
+
+    function connectSse() {
+      const source = new EventSource("/api/events/stream");
+
+      source.addEventListener("ready", () => {
+        $("live-dot").classList.add("live");
+        $("status-text").textContent = "Live";
+      });
+
+      source.addEventListener("attack_event", (msg) => {
+        const data = JSON.parse(msg.data);
+
+        if (data.type === "alert_group" && data.group) {
+          addLiveGroup(data.group);
+        } else {
+          addLiveEvent(data);
+        }
+
+        refresh().catch(console.error);
+      });
+
+      source.onerror = () => {
+        $("live-dot").classList.remove("live");
+        $("status-text").textContent = "Reconnecting...";
+      };
+    }
+
+    $("refresh").addEventListener("click", () => refresh().catch(console.error));
+    $("last-hours").addEventListener("change", () => refresh().catch(console.error));
+    $("classification").addEventListener("change", () => refresh().catch(console.error));
+    $("source-ip").addEventListener("change", () => refresh().catch(console.error));
+    $("group-id").addEventListener("input", () => renderGroups(state.lastGroups));
+
+    refresh().catch(console.error);
+    connectSse();
+
+    setInterval(() => refresh().catch(console.error), 30000);
+  </script>
+</body>
+</html>

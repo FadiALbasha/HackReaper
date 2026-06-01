@@ -1,0 +1,37 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: hackreaper-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: hackreaper_db
+      POSTGRES_USER: hackreaper
+      POSTGRES_PASSWORD: hackreaper
+    ports:
+      - "5433:5432"
+    volumes:
+      - hackreaper_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hackreaper -d hackreaper_db"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    build: .
+    container_name: hackreaper-backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - .env
+    ports:
+      - "5000:5000"
+    command: >
+      sh -c "flask db upgrade && gunicorn --bind 0.0.0.0:5000 --workers 1 --threads 8 run:app"
+
+volumes:
+  hackreaper_pgdata:
+    external: true
+    name: hack_reaper_backend_completed_hackreaper_pgdata

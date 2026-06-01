@@ -1,0 +1,21 @@
+{% extends "layout.html" %}
+
+{% block content %}
+
+<h2>System Settings</h2>
+
+<form method="POST">
+
+    <input name="site_name" placeholder="Site Name">
+
+    <button>Save</button>
+
+</form>
+
+<div class="card">
+
+    {{ output|safe }}
+
+</div>
+
+{% endblock %}

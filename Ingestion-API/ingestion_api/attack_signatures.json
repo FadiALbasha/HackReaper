@@ -1,0 +1,118 @@
+{
+   "web": {
+    "sql_injection": {
+      "severity": "High",
+      "weight": 60,
+      "patterns": [
+        "(?i)or\\s+1=1",
+        "(?i)union\\s+select",
+        "(?i)select\\s+.*from",
+        "(?i)insert\\s+into",
+        "(?i)drop\\s+table",
+        "(?i)sleep\\(",
+        "(?i)benchmark\\(",
+        "(?i)waitfor\\s+delay",
+        "(?i)--",
+        "%27%20or%201%3d1"
+      ]
+    },
+    "xss": {
+      "severity": "Medium",
+      "weight": 50,
+      "patterns": [
+        "(?i)<script.*?>",
+        "(?i)</script>",
+        "(?i)onerror=",
+        "(?i)onload=",
+        "(?i)javascript:",
+        "(?i)document\\.cookie",
+        "(?i)alert\\(",
+        "(?i)<img.*onerror"
+      ]
+    },
+    "path_traversal": {
+      "severity": "High",
+      "weight": 55,
+      "patterns": [
+        "\\.\\./",
+        "\\.\\.\\\\",
+        "/etc/passwd",
+        "/etc/shadow",
+        "boot.ini",
+        "win.ini"
+      ]
+    },
+    "command_injection": {
+      "severity": "Critical",
+      "weight": 70,
+      "patterns": [
+        ";\\s*ls",
+        ";\\s*cat",
+        "\\|\\s*whoami",
+        "\\|\\s*id",
+        "&&\\s*whoami",
+        "&&\\s*id",
+        "`whoami`",
+        "`id`"
+      ]
+    }
+  },
+
+  "ssh": {
+    "brute_force_attack": {
+      "severity": "High",
+      "description": "Multiple failed login attempts detected",
+      "weight": 65
+    },
+    "system_enumeration": {
+      "severity": "Medium",
+      "weight": 50,
+      "patterns": [
+        "whoami",
+        "id",
+        "uname",
+        "hostname",
+        "ifconfig",
+        "ip a",
+        "netstat",
+        "ps aux",
+        "last"
+      ]
+    },
+    "privilege_escalation": {
+      "severity": "Critical",
+      "weight": 80,
+      "patterns": [
+        "sudo -l",
+        "find / -perm",
+        "cat /etc/shadow",
+        "/etc/sudoers",
+        "crontab -e"
+      ]
+    },
+    "malicious_payload_delivery": {
+      "severity": "Critical",
+      "weight": 75,
+      "patterns": [
+        "wget",
+        "curl",
+        "nc ",
+        "netcat",
+        "bash -i",
+        "python -c",
+        "chmod +x",
+        "base64 -d"
+      ]
+    },
+    "defense_evasion": {
+      "severity": "High",
+      "weight": 60,
+      "patterns": [
+        "history -c",
+        "rm -rf /var/log",
+        "unset HISTFILE"
+      ]
+    }
+  }
+}
+

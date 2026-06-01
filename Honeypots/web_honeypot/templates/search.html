@@ -1,0 +1,21 @@
+{% extends "layout.html" %}
+
+{% block content %}
+
+<h2>Search / Console</h2>
+
+<form method="POST">
+
+    <input name="q" placeholder="Search posts or run DB query...">
+
+    <button>Search</button>
+
+</form>
+
+<div class="card">
+
+    {{ result|safe }}
+
+</div>
+
+{% endblock %}

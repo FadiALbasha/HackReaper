@@ -1,0 +1,35 @@
+{% extends "layout.html" %}
+
+{% block content %}
+
+<h2>Plugin Manager</h2>
+
+<div class="card">
+
+    <ul>
+
+        {% for plugin in plugins %}
+
+        <li>{{ plugin.name }} - {{ plugin.status }} - v{{ plugin.version }}</li>
+
+        {% endfor %}
+
+    </ul>
+
+</div>
+
+<form method="POST" enctype="multipart/form-data">
+
+    <input type="file" name="file">
+
+    <button>Upload</button>
+
+</form>
+
+<div class="card">
+
+    {{ msg|safe }}
+
+</div>
+
+{% endblock %}

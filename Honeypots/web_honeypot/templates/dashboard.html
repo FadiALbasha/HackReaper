@@ -1,0 +1,69 @@
+{% extends "layout.html" %}
+
+{% block content %}
+
+<h1>Admin Dashboard</h1>
+
+<div class="card">
+
+    <h3>Quick Database Search</h3>
+
+    <form action="/search" method="POST">
+
+        <input name="q" placeholder="Search database...">
+
+        <button>Search</button>
+
+    </form>
+
+</div>
+
+<div class="card">
+
+    <h3>Stats</h3>
+
+    <p>Users: {{ stats.users }}</p>
+
+    <p>Posts: {{ stats.posts }}</p>
+
+    <p>Active Sessions: {{ stats.sessions }}</p>
+
+    <p>Alerts: {{ stats.alerts }}</p>
+
+    <p>Role: {{ role }}</p>
+
+</div>
+
+<div class="card">
+
+    <h3>System Notices</h3>
+
+    <ul>
+
+        <li>Legacy include path still active</li>
+
+        <li>Debug logging enabled</li>
+
+        <li>Recent backup failed</li>
+
+    </ul>
+
+</div>
+
+<div class="card">
+
+    <h3>Live Activity</h3>
+
+    <ul>
+
+        {% for l in logs %}
+
+        <li>[{{ l.time }}] {{ l.event }}</li>
+
+        {% endfor %}
+
+    </ul>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,63 @@
+{% extends "layout.html" %}
+
+{% block content %}
+
+<h2>Database Panel</h2>
+
+<!-- Login Form -->
+
+<div class="card">
+
+  <h3>Connect to Database</h3>
+
+  <form method="POST">
+
+    <input name="host" placeholder="DB Host (e.g. internal-db.local)">
+
+    <input name="dbname" placeholder="Database Name (e.g. wordpress)">
+
+    <input name="username" placeholder="Username">
+
+    <input name="password" type="password" placeholder="Password">
+
+    <button>Connect</button>
+
+  </form>
+
+</div>
+
+<!-- Connection Result -->
+
+<div class="card">
+
+  {{ result|safe }}
+
+</div>
+
+<!-- Query Console (يظهر فقط بعد الدخول) -->
+
+{% if session.get("logged") %}
+
+<div class="card">
+
+  <h3>Query Console</h3>
+
+  <form method="POST" action="/search">
+
+    <input name="q" placeholder="e.g. SELECT * FROM users">
+
+    <button>Run Query</button>
+
+  </form>
+
+  <p class="hint">
+
+    Try: show tables / users / options / tokens / payments / backups
+
+  </p>
+
+</div>
+
+{% endif %}
+
+{% endblock %}
